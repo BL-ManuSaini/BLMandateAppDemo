@@ -1,0 +1,244 @@
+// Prisma Schema for Mandate Service (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── User Management ────────────────────────────────────────────────────────────
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  passwordHash  String?
+  googleId      String?        @unique
+  role          String         @default("COE_COORDINATOR")
+  status        String         @default("active")
+  avatar        String?
+  coeScopes     UserCOEScope[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model UserCOEScope {
+  userId  String
+  coeId   String
+  user    User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, coeId])
+  @@map("user_coe_scope")
+}
+
+// ─── COE (Center of Excellence) ─────────────────────────────────────────────────
+
+model COE {
+  id             String   @id @default(uuid())
+  name           String
+  location       String?
+  spoc           String?
+  studentsCount  Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([name])
+  @@map("coes")
+}
+
+// ─── Client Management ───────────────────────────────────────────────────────────
+
+model Client {
+  id            String     @id @default(uuid())
+  name          String
+  shortCode     String?   @unique
+  accountOwnerId String?
+  status        String    @default("active")
+  tags          String[]
+  mandates      Mandate[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([name])
+  @@map("clients")
+}
+
+// ─── Mandate Management ──────────────────────────────────────────────────────────
+
+model Mandate {
+  id             String   @id @default(uuid())
+  clientId       String?
+  client         Client?  @relation(fields: [clientId], references: [id])
+  companyName    String
+  shortName      String?
+  mandateType    String
+  contractRef    String?
+  startDate      DateTime?
+  onboardingDate DateTime?
+  locations      String[]
+  notes          String?
+  status         String   @default("draft")
+  createdBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  requirements   Requirement[]
+
+  @@index([clientId])
+  @@index([status])
+  @@map("mandates")
+}
+
+// ─── Requirement Management ───────────────────────────────────────────────────────
+
+model Requirement {
+  id               String   @id @default(uuid())
+  mandateId        String
+  mandate          Mandate  @relation(fields: [mandateId], references: [id], onDelete: Cascade)
+  companyName      String
+  requirementCode  String   @unique
+  techStack        String
+  intakeType       String
+  expLevel         String   @default("Fresher")
+  location         String
+  onboardingDate   DateTime?
+  openPositions    Int      @default(0)
+  filledPositions  Int      @default(0)
+  status           String   @default("draft")
+  targetCoeIds     String[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  mappings         Mapping[]
+
+  @@index([mandateId])
+  @@index([status])
+  @@index([requirementCode])
+  @@map("requirements")
+}
+
+// ─── Mapping Management ──────────────────────────────────────────────────────────
+
+model Mapping {
+  id              String            @id @default(uuid())
+  requirementId   String
+  requirement     Requirement       @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  status          String            @default("Draft")
+  createdBy       String?
+  currentOwnerRole String?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  lineItems       MappingLineItem[]
+  approvals       Approval[]
+
+  @@index([requirementId])
+  @@index([status])
+  @@map("mappings")
+}
+
+model MappingLineItem {
+  id             String   @id @default(uuid())
+  mappingId      String
+  mapping        Mapping  @relation(fields: [mappingId], references: [id], onDelete: Cascade)
+  candidateId    String   // MongoDB ObjectId reference
+  proposedTech   String?
+  allocationType String   @default("Primary")
+  createdAt      DateTime @default(now())
+  discussionLogs DiscussionLog[]
+
+  @@index([mappingId])
+  @@index([candidateId])
+  @@map("mapping_line_items")
+}
+
+// ─── Approval Workflow ────────────────────────────────────────────────────────────
+
+model Approval {
+  id         String   @id @default(uuid())
+  mappingId  String
+  mapping    Mapping  @relation(fields: [mappingId], references: [id], onDelete: Cascade)
+  actorRole  String
+  actorId    String?
+  decision   String
+  comment    String?
+  timestamp  DateTime @default(now())
+
+  @@index([mappingId])
+  @@index([decision])
+  @@map("approvals")
+}
+
+// ─── Discussion Logs ──────────────────────────────────────────────────────────────
+
+model DiscussionLog {
+  id                 String          @id @default(uuid())
+  mappingLineItemId String
+  mappingLineItem    MappingLineItem @relation(fields: [mappingLineItemId], references: [id], onDelete: Cascade)
+  coordinatorId      String
+  outcome            String
+  notes              String?
+  followUpDate       DateTime?
+  createdAt          DateTime        @default(now())
+
+  @@index([mappingLineItemId])
+  @@map("discussion_logs")
+}
+
+// ─── LOI Management ───────────────────────────────────────────────────────────────
+
+model LOI {
+  id            String    @id @default(uuid())
+  candidateId   String    // MongoDB ObjectId reference
+  requirementId String?
+  mappingId     String?
+  sentAt        DateTime?
+  signedAt      DateTime?
+  documentUrl   String?
+  status        String    @default("Sent")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([candidateId])
+  @@index([requirementId])
+  @@index([status])
+  @@map("lois")
+}
+
+// ─── Notifications ────────────────────────────────────────────────────────────────
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  message   String
+  read      Boolean  @default(false)
+  linkTo    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+// ─── Audit Events ─────────────────────────────────────────────────────────────────
+
+model AuditEvent {
+  id         String   @id @default(uuid())
+  entityType String
+  entityId   String
+  action     String
+  actorId    String?
+  before     Json?
+  after      Json?
+  timestamp  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([timestamp(sort: Desc)])
+  @@map("audit_events")
+}

@@ -1,0 +1,1412 @@
+{
+  "info": {
+    "name": "BLuprintAI Backend API",
+    "description": "Complete API collection for BLuprintAI Fellowship Intelligence Platform microservices\n\n## Setup\n1. Set the `base_url` variable to your API gateway URL (default: http://localhost:8080/api)\n2. Use the Login request to authenticate - token will be automatically saved\n\n## Authentication\nAll endpoints require Bearer token authentication. Use the Login endpoint first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "coe_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "client_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mandate_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "requirement_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mapping_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "candidate_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hiring_drive_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@bluprint.ai\",\n  \"password\": \"Password123!\",\n  \"role\": \"MIS_MANAGER\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has token', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.token).to.exist;",
+                  "    ",
+                  "    // Save token to collection variable",
+                  "    pm.collectionVariables.set('jwt_token', response.data.token);",
+                  "    ",
+                  "    // Save user ID if available",
+                  "    if (response.data.user && response.data.user.id) {",
+                  "        pm.collectionVariables.set('user_id', response.data.user.id);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bluprint.ai\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. COEs",
+      "item": [
+        {
+          "name": "List COEs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.length > 0) {",
+                  "    pm.collectionVariables.set('coe_id', response.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/coes",
+              "host": ["{{base_url}}"],
+              "path": ["coes"]
+            }
+          }
+        },
+        {
+          "name": "Get COE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/coes/{{coe_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["coes", "{{coe_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Create COE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('coe_id', response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"COE Bangalore\",\n  \"location\": \"Bangalore, Karnataka\",\n  \"spoc\": \"Rajesh Kumar\",\n  \"studentsCount\": 500\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/coes",
+              "host": ["{{base_url}}"],
+              "path": ["coes"]
+            }
+          }
+        },
+        {
+          "name": "Update COE",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentsCount\": 550\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/coes/{{coe_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["coes", "{{coe_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Users",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"COE Coordinator\",\n  \"email\": \"coordinator@bluprint.ai\",\n  \"password\": \"Password123!\",\n  \"role\": \"COE_COORDINATOR\",\n  \"coeScopeIds\": [\"{{coe_id}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["users", "{{user_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Clients",
+      "item": [
+        {
+          "name": "List Clients",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.length > 0) {",
+                  "    pm.collectionVariables.set('client_id', response.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clients",
+              "host": ["{{base_url}}"],
+              "path": ["clients"]
+            }
+          }
+        },
+        {
+          "name": "Create Client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('client_id', response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Corporation\",\n  \"shortCode\": \"ACME\",\n  \"accountOwner\": \"{{user_id}}\",\n  \"tags\": [\"enterprise\", \"technology\", \"priority\"],\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients",
+              "host": ["{{base_url}}"],
+              "path": ["clients"]
+            }
+          }
+        },
+        {
+          "name": "Update Client",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tags\": [\"enterprise\", \"technology\", \"priority\", \"tier-1\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{client_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "{{client_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Mandates",
+      "item": [
+        {
+          "name": "List Mandates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.length > 0) {",
+                  "    pm.collectionVariables.set('mandate_id', response.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/mandates",
+              "host": ["{{base_url}}"],
+              "path": ["mandates"]
+            }
+          }
+        },
+        {
+          "name": "Create Mandate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('mandate_id', response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": \"{{client_id}}\",\n  \"companyName\": \"Acme Corporation\",\n  \"shortName\": \"ACME\",\n  \"mandateType\": \"FTE\",\n  \"contractRef\": \"CON-2024-001\",\n  \"startDate\": \"2024-01-01T00:00:00.000Z\",\n  \"onboardingDate\": \"2024-02-01T00:00:00.000Z\",\n  \"locations\": [\"Bangalore\", \"Hyderabad\"],\n  \"notes\": \"Priority mandate for Q1 2024\",\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/mandates",
+              "host": ["{{base_url}}"],
+              "path": ["mandates"]
+            }
+          }
+        },
+        {
+          "name": "Get Mandate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/mandates/{{mandate_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["mandates", "{{mandate_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Mandate Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/mandates/stats",
+              "host": ["{{base_url}}"],
+              "path": ["mandates", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Update Mandate",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Updated mandate - now includes Chennai location\",\n  \"locations\": [\"Bangalore\", \"Hyderabad\", \"Chennai\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/mandates/{{mandate_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["mandates", "{{mandate_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Requirements",
+      "item": [
+        {
+          "name": "List Requirements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.length > 0) {",
+                  "    pm.collectionVariables.set('requirement_id', response.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/requirements",
+              "host": ["{{base_url}}"],
+              "path": ["requirements"]
+            }
+          }
+        },
+        {
+          "name": "Create Requirement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('requirement_id', response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mandateId\": \"{{mandate_id}}\",\n  \"companyName\": \"Acme Corporation\",\n  \"techStack\": \"Java, Spring Boot, PostgreSQL, AWS\",\n  \"intakeType\": \"FTE\",\n  \"expLevel\": \"Fresher\",\n  \"location\": \"Bangalore\",\n  \"onboardingDate\": \"2024-03-01T00:00:00.000Z\",\n  \"openPositions\": 20,\n  \"status\": \"active\",\n  \"targetCoeIds\": [\"{{coe_id}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/requirements",
+              "host": ["{{base_url}}"],
+              "path": ["requirements"]
+            }
+          }
+        },
+        {
+          "name": "Get Requirement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/requirements/{{requirement_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["requirements", "{{requirement_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Requirement Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/requirements/stats",
+              "host": ["{{base_url}}"],
+              "path": ["requirements", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Update Requirement",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"openPositions\": 25,\n  \"filledPositions\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/requirements/{{requirement_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["requirements", "{{requirement_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Mappings",
+      "item": [
+        {
+          "name": "List Mappings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.length > 0) {",
+                  "    pm.collectionVariables.set('mapping_id', response.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/mappings",
+              "host": ["{{base_url}}"],
+              "path": ["mappings"]
+            }
+          }
+        },
+        {
+          "name": "Create Mapping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('mapping_id', response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requirementId\": \"{{requirement_id}}\",\n  \"status\": \"Draft\",\n  \"createdBy\": \"{{user_id}}\",\n  \"currentOwnerRole\": \"COE_LAB_HEAD\",\n  \"notes\": \"Initial mapping for Java developer positions\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/mappings",
+              "host": ["{{base_url}}"],
+              "path": ["mappings"]
+            }
+          }
+        },
+        {
+          "name": "Add Line Item to Mapping",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateId\": \"{{candidate_id}}\",\n  \"proposedTech\": \"Java, Spring Boot\",\n  \"allocationType\": \"Primary\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/mappings/{{mapping_id}}/line-items",
+              "host": ["{{base_url}}"],
+              "path": ["mappings", "{{mapping_id}}", "line-items"]
+            }
+          }
+        },
+        {
+          "name": "Get Mapping Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/mappings/stats",
+              "host": ["{{base_url}}"],
+              "path": ["mappings", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Update Mapping Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Submitted\",\n  \"notes\": \"Submitted for engineering review\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/mappings/{{mapping_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["mappings", "{{mapping_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Approvals",
+      "item": [
+        {
+          "name": "List Approvals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/approvals",
+              "host": ["{{base_url}}"],
+              "path": ["approvals"]
+            }
+          }
+        },
+        {
+          "name": "Create Approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mappingId\": \"{{mapping_id}}\",\n  \"actorRole\": \"HEAD_OF_ENGINEERING\",\n  \"actorId\": \"{{user_id}}\",\n  \"decision\": \"Approved\",\n  \"comment\": \"All candidates meet the technical requirements. Approved for next stage.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/approvals",
+              "host": ["{{base_url}}"],
+              "path": ["approvals"]
+            }
+          }
+        },
+        {
+          "name": "Get Approval Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/approvals/stats",
+              "host": ["{{base_url}}"],
+              "path": ["approvals", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Discussion Logs",
+      "item": [
+        {
+          "name": "List Discussion Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/discussion-logs",
+              "host": ["{{base_url}}"],
+              "path": ["discussion-logs"]
+            }
+          }
+        },
+        {
+          "name": "Create Discussion Log",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mappingLineItemId\": \"00000000-0000-0000-0000-000000000001\",\n  \"coordinatorId\": \"{{user_id}}\",\n  \"outcome\": \"Accepted\",\n  \"notes\": \"Candidate confirmed interest and availability. Ready to proceed with LOI.\",\n  \"followUpDate\": \"2024-06-15T10:00:00.000Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/discussion-logs",
+              "host": ["{{base_url}}"],
+              "path": ["discussion-logs"]
+            }
+          }
+        },
+        {
+          "name": "Get Follow-ups Today",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/discussion-logs/follow-ups/today",
+              "host": ["{{base_url}}"],
+              "path": ["discussion-logs", "follow-ups", "today"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. LOIs",
+      "item": [
+        {
+          "name": "List LOIs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lois",
+              "host": ["{{base_url}}"],
+              "path": ["lois"]
+            }
+          }
+        },
+        {
+          "name": "Create LOI",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateId\": \"{{candidate_id}}\",\n  \"requirementId\": \"{{requirement_id}}\",\n  \"mappingId\": \"{{mapping_id}}\",\n  \"sentAt\": \"2024-06-01T10:00:00.000Z\",\n  \"documentUrl\": \"https://storage.bluprint.ai/loi/loi-001.pdf\",\n  \"status\": \"Sent\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/lois",
+              "host": ["{{base_url}}"],
+              "path": ["lois"]
+            }
+          }
+        },
+        {
+          "name": "Mark LOI as Signed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"signedAt\": \"2024-06-05T14:30:00.000Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/lois/{{loi_id}}/sign",
+              "host": ["{{base_url}}"],
+              "path": ["lois", "{{loi_id}}", "sign"]
+            }
+          }
+        },
+        {
+          "name": "Get LOI Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lois/stats",
+              "host": ["{{base_url}}"],
+              "path": ["lois", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Notifications",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/notifications",
+              "host": ["{{base_url}}"],
+              "path": ["notifications"]
+            }
+          }
+        },
+        {
+          "name": "Get Unread Count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/notifications/user/{{user_id}}/unread-count",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "user", "{{user_id}}", "unread-count"]
+            }
+          }
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/notifications/{{notification_id}}/read",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "{{notification_id}}", "read"]
+            }
+          }
+        },
+        {
+          "name": "Mark All as Read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/notifications/user/{{user_id}}/read-all",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "user", "{{user_id}}", "read-all"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Dashboard (Mandate)",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/stats",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Get LOI Insights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/loi-insights",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "loi-insights"]
+            }
+          }
+        },
+        {
+          "name": "Get Mandates by Client",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/mandates-by-client",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "mandates-by-client"]
+            }
+          }
+        },
+        {
+          "name": "Get Requirements by Tech",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/requirements-by-tech",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "requirements-by-tech"]
+            }
+          }
+        },
+        {
+          "name": "Get Mapping Pipeline",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/mapping-pipeline",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "mapping-pipeline"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Candidates (Hiring Drive)",
+      "item": [
+        {
+          "name": "List Candidates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.length > 0) {",
+                  "    pm.collectionVariables.set('candidate_id', response.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/candidates",
+              "host": ["{{base_url}}"],
+              "path": ["candidates"]
+            }
+          }
+        },
+        {
+          "name": "Create Candidate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('candidate_id', response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coeId\": \"{{coe_id}}\",\n  \"name\": \"John Smith\",\n  \"email\": \"john.smith@example.com\",\n  \"phone\": \"+91-9876543210\",\n  \"graduationYear\": 2024,\n  \"stream\": \"Computer Science\",\n  \"skills\": [\"Java\", \"Spring Boot\", \"PostgreSQL\", \"AWS\"],\n  \"resumeLink\": \"https://storage.bluprint.ai/resumes/john-smith.pdf\",\n  \"cgpa\": 8.5,\n  \"status\": \"Selected\",\n  \"externalKey\": \"EXT-2024-00001\",\n  \"availabilityDate\": \"2024-06-01T00:00:00.000Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/candidates",
+              "host": ["{{base_url}}"],
+              "path": ["candidates"]
+            }
+          }
+        },
+        {
+          "name": "Get Candidate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/candidates/{{candidate_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["candidates", "{{candidate_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Candidate Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Proposed\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/candidates/{{candidate_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["candidates", "{{candidate_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Bulk Import Candidates",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidates\": [\n    {\n      \"coeId\": \"{{coe_id}}\",\n      \"name\": \"Jane Doe\",\n      \"email\": \"jane.doe@example.com\",\n      \"phone\": \"+91-9876543211\",\n      \"graduationYear\": 2024,\n      \"stream\": \"Information Technology\",\n      \"skills\": [\"Python\", \"Django\", \"AWS\"],\n      \"cgpa\": 8.2,\n      \"status\": \"Selected\"\n    },\n    {\n      \"coeId\": \"{{coe_id}}\",\n      \"name\": \"Mike Johnson\",\n      \"email\": \"mike.johnson@example.com\",\n      \"phone\": \"+91-9876543212\",\n      \"graduationYear\": 2024,\n      \"stream\": \"Computer Science\",\n      \"skills\": [\"React\", \"Node.js\", \"MongoDB\"],\n      \"cgpa\": 7.9,\n      \"status\": \"Selected\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/candidates/bulk",
+              "host": ["{{base_url}}"],
+              "path": ["candidates", "bulk"]
+            }
+          }
+        },
+        {
+          "name": "Get Candidate Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/candidates/stats",
+              "host": ["{{base_url}}"],
+              "path": ["candidates", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Hiring Drives",
+      "item": [
+        {
+          "name": "List Hiring Drives",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.length > 0) {",
+                  "    pm.collectionVariables.set('hiring_drive_id', response.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/hiring-drives",
+              "host": ["{{base_url}}"],
+              "path": ["hiring-drives"]
+            }
+          }
+        },
+        {
+          "name": "Create Hiring Drive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('hiring_drive_id', response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coeId\": \"{{coe_id}}\",\n  \"driveName\": \"Campus Drive 2024 - Batch 1\",\n  \"date\": \"2024-06-15T10:00:00.000Z\",\n  \"venue\": \"Main Campus, Bangalore\",\n  \"techCovered\": [\"Java\", \"Spring Boot\", \"PostgreSQL\", \"AWS\"],\n  \"coordinatorId\": \"{{user_id}}\",\n  \"notes\": \"Annual campus recruitment drive\",\n  \"status\": \"planned\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/hiring-drives",
+              "host": ["{{base_url}}"],
+              "path": ["hiring-drives"]
+            }
+          }
+        },
+        {
+          "name": "Get Hiring Drive",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/hiring-drives/{{hiring_drive_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["hiring-drives", "{{hiring_drive_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Upcoming Drives",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/hiring-drives/upcoming",
+              "host": ["{{base_url}}"],
+              "path": ["hiring-drives", "upcoming"]
+            }
+          }
+        },
+        {
+          "name": "Update Hiring Drive",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\",\n  \"notes\": \"Successfully completed. 50 candidates selected.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/hiring-drives/{{hiring_drive_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["hiring-drives", "{{hiring_drive_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. CFP Enrollments",
+      "item": [
+        {
+          "name": "List CFP Enrollments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cfp-enrollments",
+              "host": ["{{base_url}}"],
+              "path": ["cfp-enrollments"]
+            }
+          }
+        },
+        {
+          "name": "Create CFP Enrollment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateId\": \"{{candidate_id}}\",\n  \"coeId\": \"{{coe_id}}\",\n  \"requirementId\": \"{{requirement_id}}\",\n  \"startedAt\": \"2024-06-01T10:00:00.000Z\",\n  \"status\": \"started\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cfp-enrollments",
+              "host": ["{{base_url}}"],
+              "path": ["cfp-enrollments"]
+            }
+          }
+        },
+        {
+          "name": "Update CFP Enrollment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cfp-enrollments/{{cfp_enrollment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["cfp-enrollments", "{{cfp_enrollment_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get CFP Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cfp-enrollments/stats",
+              "host": ["{{base_url}}"],
+              "path": ["cfp-enrollments", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Dashboard (Hiring Drive)",
+      "item": [
+        {
+          "name": "Get Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/stats",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Get Candidate Insights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/candidate-insights",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "candidate-insights"]
+            }
+          }
+        },
+        {
+          "name": "Get Candidates by Skills",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/candidates-by-skills?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "candidates-by-skills"]
+            }
+          }
+        },
+        {
+          "name": "Get Drive Performance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/drive-performance",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "drive-performance"]
+            }
+          }
+        },
+        {
+          "name": "Get COE Performance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/coe-performance",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "coe-performance"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
