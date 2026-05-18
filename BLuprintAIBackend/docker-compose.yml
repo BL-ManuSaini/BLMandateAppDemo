@@ -36,8 +36,8 @@ services:
   # Mandate Service (PostgreSQL)
   mandate-service:
     build:
-      context: ./services/mandate-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./services/mandate-service/Dockerfile
     container_name: bluprint-mandate-service
     ports:
       - "3001:3001"
@@ -65,8 +65,8 @@ services:
   # Hiring Drive Service (MongoDB)
   hiring-drive-service:
     build:
-      context: ./services/hiring-drive-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./services/hiring-drive-service/Dockerfile
     container_name: bluprint-hiring-drive-service
     ports:
       - "3002:3002"
