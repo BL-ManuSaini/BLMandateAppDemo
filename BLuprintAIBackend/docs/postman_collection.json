@@ -1,0 +1,1389 @@
+{
+  "info": {
+    "name": "BLuprint AI Backend API",
+    "description": "Complete API collection for BLuprint AI Backend microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "mandate_url",
+      "value": "http://localhost:3001/api"
+    },
+    {
+      "key": "hiring_url",
+      "value": "http://localhost:3002/api"
+    },
+    {
+      "key": "auth_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "coe_id",
+      "value": ""
+    },
+    {
+      "key": "client_id",
+      "value": ""
+    },
+    {
+      "key": "mandate_id",
+      "value": ""
+    },
+    {
+      "key": "requirement_id",
+      "value": ""
+    },
+    {
+      "key": "mapping_id",
+      "value": ""
+    },
+    {
+      "key": "candidate_id",
+      "value": ""
+    },
+    {
+      "key": "hiring_drive_id",
+      "value": ""
+    },
+    {
+      "key": "service_auth",
+      "value": "internal-service-auth-token"
+    }
+  ],
+  "item": [
+    {
+      "name": "=== AUTHENTICATION ===",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test MIS Manager\",\n  \"email\": \"testmis@test.com\",\n  \"password\": \"Test@123\",\n  \"role\": \"MIS_MANAGER\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/auth/register",
+              "host": ["{{mandate_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success) {",
+                  "    pm.environment.set('auth_token', jsonData.data.token);",
+                  "    pm.environment.set('refresh_token', jsonData.data.refreshToken);",
+                  "    pm.environment.set('user_id', jsonData.data.user.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"testmis@test.com\",\n  \"password\": \"Test@123\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/auth/login",
+              "host": ["{{mandate_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/auth/me",
+              "host": ["{{mandate_url}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/auth/refresh",
+              "host": ["{{mandate_url}}"],
+              "path": ["auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/auth/logout",
+              "host": ["{{mandate_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== USERS ===",
+      "item": [
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/users/me",
+              "host": ["{{mandate_url}}"],
+              "path": ["users", "me"]
+            }
+          }
+        },
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/users",
+              "host": ["{{mandate_url}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/users/{{user_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["users", "{{user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New User\",\n  \"email\": \"newuser@test.com\",\n  \"password\": \"NewUser@123\",\n  \"role\": \"COE_COORDINATOR\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/users",
+              "host": ["{{mandate_url}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/users/{{user_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["users", "{{user_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== COEs ===",
+      "item": [
+        {
+          "name": "List All COEs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/coes",
+              "host": ["{{mandate_url}}"],
+              "path": ["coes"]
+            }
+          }
+        },
+        {
+          "name": "Create COE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success) {",
+                  "    pm.environment.set('coe_id', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"COE Bangalore\",\n  \"location\": \"Bangalore, Karnataka\",\n  \"description\": \"Center of Excellence in Bangalore\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/coes",
+              "host": ["{{mandate_url}}"],
+              "path": ["coes"]
+            }
+          }
+        },
+        {
+          "name": "Get COE by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/coes/{{coe_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["coes", "{{coe_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update COE",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated COE description\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/coes/{{coe_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["coes", "{{coe_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete COE",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/coes/{{coe_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["coes", "{{coe_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== CLIENTS ===",
+      "item": [
+        {
+          "name": "List All Clients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/clients",
+              "host": ["{{mandate_url}}"],
+              "path": ["clients"]
+            }
+          }
+        },
+        {
+          "name": "Create Client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success) {",
+                  "    pm.environment.set('client_id', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Corporation\",\n  \"industry\": \"Technology\",\n  \"contactPerson\": \"John Doe\",\n  \"contactEmail\": \"john@acme.com\",\n  \"contactPhone\": \"+91-9876543210\",\n  \"address\": \"Tech Park, Bangalore\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/clients",
+              "host": ["{{mandate_url}}"],
+              "path": ["clients"]
+            }
+          }
+        },
+        {
+          "name": "Get Client by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/clients/{{client_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["clients", "{{client_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Client",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"industry\": \"Software Development\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/clients/{{client_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["clients", "{{client_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Client",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/clients/{{client_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["clients", "{{client_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== MANDATES ===",
+      "item": [
+        {
+          "name": "Get Mandate Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/mandates/stats",
+              "host": ["{{mandate_url}}"],
+              "path": ["mandates", "stats"]
+            }
+          }
+        },
+        {
+          "name": "List All Mandates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/mandates",
+              "host": ["{{mandate_url}}"],
+              "path": ["mandates"]
+            }
+          }
+        },
+        {
+          "name": "Create Mandate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success) {",
+                  "    pm.environment.set('mandate_id', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": \"{{client_id}}\",\n  \"companyName\": \"Acme Corp\",\n  \"description\": \"Software Development Mandate\",\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-12-31\",\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/mandates",
+              "host": ["{{mandate_url}}"],
+              "path": ["mandates"]
+            }
+          }
+        },
+        {
+          "name": "Get Mandates by Client",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/mandates/client/{{client_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["mandates", "client", "{{client_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Mandate by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/mandates/{{mandate_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["mandates", "{{mandate_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Mandate",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/mandates/{{mandate_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["mandates", "{{mandate_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== REQUIREMENTS ===",
+      "item": [
+        {
+          "name": "Get Requirement Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/requirements/stats",
+              "host": ["{{mandate_url}}"],
+              "path": ["requirements", "stats"]
+            }
+          }
+        },
+        {
+          "name": "List All Requirements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/requirements",
+              "host": ["{{mandate_url}}"],
+              "path": ["requirements"]
+            }
+          }
+        },
+        {
+          "name": "Create Requirement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success) {",
+                  "    pm.environment.set('requirement_id', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mandateId\": \"{{mandate_id}}\",\n  \"title\": \"Senior Software Engineer\",\n  \"description\": \"Looking for experienced software engineer\",\n  \"techStack\": [\"JavaScript\", \"Node.js\", \"React\"],\n  \"openPositions\": 5,\n  \"filledPositions\": 0,\n  \"salaryRange\": \"15-25 LPA\",\n  \"location\": \"Bangalore\",\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/requirements",
+              "host": ["{{mandate_url}}"],
+              "path": ["requirements"]
+            }
+          }
+        },
+        {
+          "name": "Get Requirements by Mandate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/requirements/mandate/{{mandate_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["requirements", "mandate", "{{mandate_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Requirement by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/requirements/{{requirement_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["requirements", "{{requirement_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== MAPPINGS ===",
+      "item": [
+        {
+          "name": "Get Mapping Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/mappings/stats",
+              "host": ["{{mandate_url}}"],
+              "path": ["mappings", "stats"]
+            }
+          }
+        },
+        {
+          "name": "List All Mappings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/mappings",
+              "host": ["{{mandate_url}}"],
+              "path": ["mappings"]
+            }
+          }
+        },
+        {
+          "name": "Create Mapping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success) {",
+                  "    pm.environment.set('mapping_id', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requirementId\": \"{{requirement_id}}\",\n  \"coeId\": \"{{coe_id}}\",\n  \"status\": \"pending\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/mappings",
+              "host": ["{{mandate_url}}"],
+              "path": ["mappings"]
+            }
+          }
+        },
+        {
+          "name": "Get Mappings by Requirement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/mappings/requirement/{{requirement_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["mappings", "requirement", "{{requirement_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== LOIs ===",
+      "item": [
+        {
+          "name": "Get LOI Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/lois/stats",
+              "host": ["{{mandate_url}}"],
+              "path": ["lois", "stats"]
+            }
+          }
+        },
+        {
+          "name": "List All LOIs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/lois",
+              "host": ["{{mandate_url}}"],
+              "path": ["lois"]
+            }
+          }
+        },
+        {
+          "name": "Create LOI",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateId\": \"{{candidate_id}}\",\n  \"requirementId\": \"{{requirement_id}}\",\n  \"status\": \"draft\",\n  \"salaryOffered\": \"20 LPA\",\n  \"joiningDate\": \"2026-02-01\"\n}"
+            },
+            "url": {
+              "raw": "{{mandate_url}}/lois",
+              "host": ["{{mandate_url}}"],
+              "path": ["lois"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== NOTIFICATIONS ===",
+      "item": [
+        {
+          "name": "Get Notification Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/notifications/stats",
+              "host": ["{{mandate_url}}"],
+              "path": ["notifications", "stats"]
+            }
+          }
+        },
+        {
+          "name": "List All Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/notifications",
+              "host": ["{{mandate_url}}"],
+              "path": ["notifications"]
+            }
+          }
+        },
+        {
+          "name": "Get Notifications by User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/notifications/user/{{user_id}}",
+              "host": ["{{mandate_url}}"],
+              "path": ["notifications", "user", "{{user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Unread Count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/notifications/user/{{user_id}}/unread-count",
+              "host": ["{{mandate_url}}"],
+              "path": ["notifications", "user", "{{user_id}}", "unread-count"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== DISCUSSION LOGS ===",
+      "item": [
+        {
+          "name": "Get Discussion Log Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/discussion-logs/stats",
+              "host": ["{{mandate_url}}"],
+              "path": ["discussion-logs", "stats"]
+            }
+          }
+        },
+        {
+          "name": "List All Discussion Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/discussion-logs",
+              "host": ["{{mandate_url}}"],
+              "path": ["discussion-logs"]
+            }
+          }
+        },
+        {
+          "name": "Get Follow-ups Due Today",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/discussion-logs/follow-ups/today",
+              "host": ["{{mandate_url}}"],
+              "path": ["discussion-logs", "follow-ups", "today"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== DASHBOARD (Mandate) ===",
+      "item": [
+        {
+          "name": "Get Dashboard Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/dashboard/stats",
+              "host": ["{{mandate_url}}"],
+              "path": ["dashboard", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Get LOI Insights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/dashboard/loi-insights",
+              "host": ["{{mandate_url}}"],
+              "path": ["dashboard", "loi-insights"]
+            }
+          }
+        },
+        {
+          "name": "Get Mandates by Client",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/dashboard/mandates-by-client",
+              "host": ["{{mandate_url}}"],
+              "path": ["dashboard", "mandates-by-client"]
+            }
+          }
+        },
+        {
+          "name": "Get Requirements by Tech Stack",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/dashboard/requirements-by-tech",
+              "host": ["{{mandate_url}}"],
+              "path": ["dashboard", "requirements-by-tech"]
+            }
+          }
+        },
+        {
+          "name": "Get Mapping Pipeline Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/dashboard/mapping-pipeline",
+              "host": ["{{mandate_url}}"],
+              "path": ["dashboard", "mapping-pipeline"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== CANDIDATES (Hiring Drive) ===",
+      "item": [
+        {
+          "name": "Get Candidate Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/candidates/stats",
+              "host": ["{{hiring_url}}"],
+              "path": ["candidates", "stats"]
+            }
+          }
+        },
+        {
+          "name": "List All Candidates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/candidates",
+              "host": ["{{hiring_url}}"],
+              "path": ["candidates"]
+            }
+          }
+        },
+        {
+          "name": "Create Candidate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success) {",
+                  "    pm.environment.set('candidate_id', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coeId\": \"1\",\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"+91-9876543210\",\n  \"graduationYear\": 2024,\n  \"stream\": \"Computer Science\",\n  \"skills\": [\"JavaScript\", \"React\", \"Node.js\"],\n  \"cgpa\": 8.5,\n  \"status\": \"Available\",\n  \"availabilityDate\": \"2026-02-01\"\n}"
+            },
+            "url": {
+              "raw": "{{hiring_url}}/candidates",
+              "host": ["{{hiring_url}}"],
+              "path": ["candidates"]
+            }
+          }
+        },
+        {
+          "name": "Get Candidate by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/candidates/{{candidate_id}}",
+              "host": ["{{hiring_url}}"],
+              "path": ["candidates", "{{candidate_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Candidate",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Selected\",\n  \"skills\": [\"JavaScript\", \"React\", \"Node.js\", \"TypeScript\"]\n}"
+            },
+            "url": {
+              "raw": "{{hiring_url}}/candidates/{{candidate_id}}",
+              "host": ["{{hiring_url}}"],
+              "path": ["candidates", "{{candidate_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== HIRING DRIVES ===",
+      "item": [
+        {
+          "name": "Get Hiring Drive Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/hiring-drives/stats",
+              "host": ["{{hiring_url}}"],
+              "path": ["hiring-drives", "stats"]
+            }
+          }
+        },
+        {
+          "name": "List All Hiring Drives",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/hiring-drives",
+              "host": ["{{hiring_url}}"],
+              "path": ["hiring-drives"]
+            }
+          }
+        },
+        {
+          "name": "Get Upcoming Hiring Drives",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/hiring-drives/upcoming",
+              "host": ["{{hiring_url}}"],
+              "path": ["hiring-drives", "upcoming"]
+            }
+          }
+        },
+        {
+          "name": "Create Hiring Drive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success) {",
+                  "    pm.environment.set('hiring_drive_id', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coeId\": \"1\",\n  \"driveName\": \"Campus Drive 2026\",\n  \"date\": \"2026-02-15\",\n  \"venue\": \"Main Campus, Bangalore\",\n  \"techCovered\": [\"JavaScript\", \"React\", \"Node.js\"],\n  \"coordinatorId\": \"{{user_id}}\",\n  \"notes\": \"Annual campus recruitment drive\"\n}"
+            },
+            "url": {
+              "raw": "{{hiring_url}}/hiring-drives",
+              "host": ["{{hiring_url}}"],
+              "path": ["hiring-drives"]
+            }
+          }
+        },
+        {
+          "name": "Get Hiring Drives by COE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/hiring-drives/coe/1",
+              "host": ["{{hiring_url}}"],
+              "path": ["hiring-drives", "coe", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Hiring Drive by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/hiring-drives/{{hiring_drive_id}}",
+              "host": ["{{hiring_url}}"],
+              "path": ["hiring-drives", "{{hiring_drive_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== CFP ENROLLMENTS ===",
+      "item": [
+        {
+          "name": "Get CFP Enrollment Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/cfp-enrollments/stats",
+              "host": ["{{hiring_url}}"],
+              "path": ["cfp-enrollments", "stats"]
+            }
+          }
+        },
+        {
+          "name": "List All CFP Enrollments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/cfp-enrollments",
+              "host": ["{{hiring_url}}"],
+              "path": ["cfp-enrollments"]
+            }
+          }
+        },
+        {
+          "name": "Create CFP Enrollment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateId\": \"{{candidate_id}}\",\n  \"coeId\": \"1\",\n  \"requirementId\": \"{{requirement_id}}\",\n  \"status\": \"enrolled\"\n}"
+            },
+            "url": {
+              "raw": "{{hiring_url}}/cfp-enrollments",
+              "host": ["{{hiring_url}}"],
+              "path": ["cfp-enrollments"]
+            }
+          }
+        },
+        {
+          "name": "Get CFP Enrollments by Candidate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/cfp-enrollments/candidate/{{candidate_id}}",
+              "host": ["{{hiring_url}}"],
+              "path": ["cfp-enrollments", "candidate", "{{candidate_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get CFP Enrollments by COE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/cfp-enrollments/coe/1",
+              "host": ["{{hiring_url}}"],
+              "path": ["cfp-enrollments", "coe", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get CFP Enrollments by Requirement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/cfp-enrollments/requirement/{{requirement_id}}",
+              "host": ["{{hiring_url}}"],
+              "path": ["cfp-enrollments", "requirement", "{{requirement_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== DASHBOARD (Hiring Drive) ===",
+      "item": [
+        {
+          "name": "Get Dashboard Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/dashboard/stats",
+              "host": ["{{hiring_url}}"],
+              "path": ["dashboard", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Get Candidate Insights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/dashboard/candidate-insights",
+              "host": ["{{hiring_url}}"],
+              "path": ["dashboard", "candidate-insights"]
+            }
+          }
+        },
+        {
+          "name": "Get Candidates by Skills",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/dashboard/candidates-by-skills",
+              "host": ["{{hiring_url}}"],
+              "path": ["dashboard", "candidates-by-skills"]
+            }
+          }
+        },
+        {
+          "name": "Get Hiring Drive Performance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/dashboard/drive-performance",
+              "host": ["{{hiring_url}}"],
+              "path": ["dashboard", "drive-performance"]
+            }
+          }
+        },
+        {
+          "name": "Get COE Performance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/dashboard/coe-performance",
+              "host": ["{{hiring_url}}"],
+              "path": ["dashboard", "coe-performance"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== INTERNAL (Service-to-Service) ===",
+      "item": [
+        {
+          "name": "Get Candidate Stats (Internal)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Service-Auth",
+                "value": "{{service_auth}}"
+              }
+            ],
+            "url": {
+              "raw": "{{hiring_url}}/internal/candidates/stats",
+              "host": ["{{hiring_url}}"],
+              "path": ["internal", "candidates", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Bulk Get Candidates (Internal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Service-Auth",
+                "value": "{{service_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateIds\": [\"{{candidate_id}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{hiring_url}}/internal/candidates/bulk",
+              "host": ["{{hiring_url}}"],
+              "path": ["internal", "candidates", "bulk"]
+            }
+          }
+        },
+        {
+          "name": "Update Candidate Status (Internal)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Service-Auth",
+                "value": "{{service_auth}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Selected\"\n}"
+            },
+            "url": {
+              "raw": "{{hiring_url}}/internal/candidates/{{candidate_id}}/status",
+              "host": ["{{hiring_url}}"],
+              "path": ["internal", "candidates", "{{candidate_id}}", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "=== HEALTH CHECKS ===",
+      "item": [
+        {
+          "name": "Mandate Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mandate_url}}/health",
+              "host": ["{{mandate_url}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Hiring Drive Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{hiring_url}}/health",
+              "host": ["{{hiring_url}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
